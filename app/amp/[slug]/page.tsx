@@ -17,7 +17,9 @@ export async function generateStaticParams() {
   const posts = await getPosts();
 
   return posts
-    .map((p) => ({ slug: sanitizeSlug(p.slug) }))
+    .map((p) => ({
+      slug: sanitizeSlug(p.slug),
+    }))
     .filter((x) => x.slug);
 }
 
@@ -54,9 +56,7 @@ export default async function AmpPostPage({
   const rel = related
     .map(
       (x) =>
-        `<li><a href="/amp/${sanitizeSlug(x.slug)}">${escapeHTML(
-          x.title
-        )}</a></li>`
+        `<li><a href="/amp/${sanitizeSlug(x.slug)}">${escapeHTML(x.title)}</a></li>`
     )
     .join('');
 
@@ -90,7 +90,10 @@ export default async function AmpPostPage({
 
       ${
         related.length
-          ? `<h2>Artikel Terkait</h2><ul>${rel}</ul>`
+          ? `
+            <h2>Artikel Terkait</h2>
+            <ul>${rel}</ul>
+          `
           : ''
       }
     </article>
