@@ -1,7 +1,6 @@
 import Layout from '@/components/amp/Layout';
 import { getPost, getPosts } from '@/lib/api';
 import {
-  SITE,
   ogImage,
   readingTime,
   sanitizeSlug,
@@ -67,59 +66,58 @@ export default async function AmpPostPage({
     )
     .join('');
 
+  const contentHtml = `
+    <nav class="amp-breadcrumb" aria-label="Breadcrumb">
+      <a href="/amp/">Home</a>
+      <span>›</span>
+      <span>${escapeHTML(p.kategori)}</span>
+    </nav>
+
+    <article class="amp-post">
+      <h1>${escapeHTML(p.title)}</h1>
+
+      <p class="amp-reading-time">
+        ⏱ ${readingTime(p.content)} min read
+      </p>
+
+      <amp-img
+        src="${ogImage(p.slug)}"
+        width="1200"
+        height="630"
+        layout="responsive"
+        alt="${escapeHTML(p.title)}">
+      </amp-img>
+
+      ${
+        toc.toc
+          ? `<div class="toc">${toc.toc}</div>`
+          : ''
+      }
+
+      <div class="post-content">
+        ${toc.content}
+      </div>
+
+      ${
+        related.length
+          ? `
+            <section class="related-posts">
+              <h2>Artikel Terkait</h2>
+              <ul>${relatedHtml}</ul>
+            </section>
+          `
+          : ''
+      }
+    </article>
+  `;
+
   return (
     <Layout>
-      <article className="amp-post">
-        <nav className="amp-breadcrumb" aria-label="Breadcrumb">
-          <a href="/amp/">Home</a>
-          <span>›</span>
-          <span>{escapeHTML(p.kategori)}</span>
-        </nav>
-
-        <header className="amp-post-header">
-          <h1>{escapeHTML(p.title)}</h1>
-
-          <p className="amp-reading-time">
-            ⏱ {readingTime(p.content)} min read
-          </p>
-        </header>
-
-        <amp-img
-          src={ogImage(p.slug)}
-          width="1200"
-          height="630"
-          layout="responsive"
-          alt={escapeHTML(p.title)}
-        />
-
-        {toc.toc ? (
-          <div
-            className="toc"
-            dangerouslySetInnerHTML={{
-              __html: toc.toc,
-            }}
-          />
-        ) : null}
-
-        <div
-          className="post-content"
-          dangerouslySetInnerHTML={{
-            __html: toc.content,
-          }}
-        />
-
-        {related.length > 0 ? (
-          <section className="related-posts">
-            <h2>Artikel Terkait</h2>
-
-            <ul
-              dangerouslySetInnerHTML={{
-                __html: relatedHtml,
-              }}
-            />
-          </section>
-        ) : null}
-      </article>
+      <div
+        dangerouslySetInnerHTML={{
+          __html: contentHtml,
+        }}
+      />
     </Layout>
   );
 }
