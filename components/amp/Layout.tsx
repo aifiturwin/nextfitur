@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { SITE } from '@/lib/config';
+import Header from './Header';
+import Footer from './Footer';
 import './style.css';
 
 interface LayoutProps {
@@ -9,7 +10,13 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
   return (
     <div className="amp-layout">
-      {children}
+      <Header />
+
+      <main className="amp-main">
+        {children}
+      </main>
+
+      <Footer />
     </div>
   );
 }
