@@ -1,7 +1,6 @@
 import Layout from '@/components/amp/Layout';
 import { getPost, getPosts } from '@/lib/api';
 import {
-  SITE,
   ogImage,
   readingTime,
   sanitizeSlug,
@@ -47,10 +46,6 @@ export default async function AmpPostPage({
     )
     .slice(0, 8);
 
-  const d = cleanDescription(
-    stripHTML(p.content).slice(0, 160)
-  );
-
   const toc = withTOC(p.content);
 
   const rel = related
@@ -62,7 +57,9 @@ export default async function AmpPostPage({
 
   const html = `
     <p>
-      <a href="/amp/">Home</a> › ${escapeHTML(p.kategori)}
+      <a href="/amp/">Home</a>
+      ›
+      ${escapeHTML(p.kategori)}
     </p>
 
     <article>
