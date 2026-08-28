@@ -1,6 +1,7 @@
 import Layout from '@/components/amp/Layout';
 import { getPost, getPosts } from '@/lib/api';
 import {
+  SITE,
   ogImage,
   readingTime,
   sanitizeSlug,
@@ -16,9 +17,7 @@ export async function generateStaticParams() {
   const posts = await getPosts();
 
   return posts
-    .map((p) => ({
-      slug: sanitizeSlug(p.slug),
-    }))
+    .map((p) => ({ slug: sanitizeSlug(p.slug) }))
     .filter((x) => x.slug);
 }
 
@@ -28,17 +27,12 @@ export default async function AmpPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-
   const p = await getPost(slug);
 
   if (!p) {
     return (
       <Layout>
-        <div className="amp-not-found">
-          <h1>Artikel tidak ditemukan</h1>
-          <p>Artikel yang kamu cari tidak tersedia.</p>
-          <a href="/amp/">← Kembali ke artikel</a>
-        </div>
+        <div>Not Found</div>
       </Layout>
     );
   }
@@ -51,13 +45,13 @@ export default async function AmpPostPage({
     )
     .slice(0, 8);
 
-  const description = cleanDescription(
+  const d = cleanDescription(
     stripHTML(p.content).slice(0, 160)
   );
 
   const toc = withTOC(p.content);
 
-  const relatedHtml = related
+  const rel = related
     .map(
       (x) =>
         `<li><a href="/amp/${sanitizeSlug(x.slug)}">${escapeHTML(
@@ -66,19 +60,13 @@ export default async function AmpPostPage({
     )
     .join('');
 
-  const contentHtml = `
-    <nav class="amp-breadcrumb" aria-label="Breadcrumb">
-      <a href="/amp/">Home</a>
-      <span>›</span>
-      <span>${escapeHTML(p.kategori)}</span>
-    </nav>
+  const html = `
+    <p>
+      <a href="/amp/">Home</a> › ${escapeHTML(p.kategori)}
+    </p>
 
-    <article class="amp-post">
+    <article>
       <h1>${escapeHTML(p.title)}</h1>
-
-      <p class="amp-reading-time">
-        ⏱ ${readingTime(p.content)} min read
-      </p>
 
       <amp-img
         src="${ogImage(p.slug)}"
@@ -87,6 +75,8 @@ export default async function AmpPostPage({
         layout="responsive"
         alt="${escapeHTML(p.title)}">
       </amp-img>
+
+      <p>⏱ ${readingTime(p.content)} min read</p>
 
       ${
         toc.toc
@@ -100,12 +90,7 @@ export default async function AmpPostPage({
 
       ${
         related.length
-          ? `
-            <section class="related-posts">
-              <h2>Artikel Terkait</h2>
-              <ul>${relatedHtml}</ul>
-            </section>
-          `
+          ? `<h2>Artikel Terkait</h2><ul>${rel}</ul>`
           : ''
       }
     </article>
@@ -115,7 +100,7 @@ export default async function AmpPostPage({
     <Layout>
       <div
         dangerouslySetInnerHTML={{
-          __html: contentHtml,
+          __html: html,
         }}
       />
     </Layout>
